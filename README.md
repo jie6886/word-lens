@@ -1,79 +1,83 @@
 # Word Lens
 
-A lightweight side-window dictionary app for Linux (Ubuntu / Wayland friendly) built with **PyQt6** and a **Python stdlib backend**.
+基于 **PyQt6** 和纯 Python 标准库后端的 Linux 轻量置顶查词侧边窗（适配 Ubuntu GNOME Wayland）。
 
-Supports local offline `.mdx` dictionaries (multi-language, SQLite-indexed, single-dictionary switcher), a zero-key free fallback mode, and optional AI providers (Gemini API / OpenAI-compatible APIs like DeepSeek).
+支持**离线 `.mdx` 词典**（多语种、SQLite 持久化索引、单本切换）、**免 Key 兜底**以及 **Gemini / OpenAI 兼容 API（如 DeepSeek）**。
 
-## Features
+## 主要功能
 
-- **Clipboard auto-lookup & manual input**: Always-on-top compact side window with a one-click pause toggle for clipboard monitoring.
-- **Offline MDX dictionaries**: Load all `.mdx` files from a single folder, build persistent SQLite indexes (`data/mdx_cache/`), resolve `@@@LINK=` redirects, clean bloated/hardcoded HTML spacing and colors, and cycle between matched dictionaries cleanly.
-- **Zero-key & AI backends**:
-  - **Free mode**: Free Dictionary API + MyMemory bidirectional translation (`EN ↔ ZH`).
-  - **Gemini API**: Google AI Studio key, configurable model and optional proxy.
-  - **OpenAI-compatible API**: DeepSeek, SiliconFlow, or custom endpoints, configurable base URL and optional proxy.
-  - Optional automatic fallback to free mode when MDX misses or an AI request fails.
-- **Adaptive light/dark theme**: Follows system color scheme (GNOME `color-scheme` + Qt `styleHints()`).
-  - Light: warm off-white + deep green + sage green.
-  - Dark: matte black + burnt orange + warm sand.
-- **Independent scaling**: Separate live zoom for overall UI (`A-` / `A+` / `Ctrl+±/0`) and result body text (`字-` / `字+` / `Ctrl+Scroll` inside result box).
-- **Local vocabulary notebook**: Save, search, delete, and export entries to Markdown (`data/vocab.md`).
+- **剪贴板自动查词 + 手动输入**：常驻侧边置顶小窗，支持一键暂停/开启剪贴板监听（默认忽略链接、超长文本和纯数字）。
+- **离线 MDX 词典**：扫描同一目录下的所有 `.mdx` 文件，在 `data/mdx_cache/` 下自动生成 SQLite 索引（校验文件大小与修改时间，避免重复构建）；自动解析 `@@@LINK=` 跳转、清理空表格行与硬编码颜色以适配主题；结果区支持单本下拉与 `‹ / ›` 快速切换。
+- **多模式查词后端**：
+  - **免 Key 模式**：Free Dictionary API + MyMemory 双向翻译（中英互查）。
+  - **Gemini API**：支持 Google AI Studio Key、自定义模型与可选本地代理。
+  - **OpenAI 兼容接口**：支持 DeepSeek、硅基流动或其他兼容端点，可单独控制是否走代理。
+  - **自动兜底**：MDX 未收录或 AI 接口失败时，可自动回退到免 Key 模式。
+- **自适应暗亮色主题**：跟随系统深色/浅色切换（优先读取 Qt `styleHints().colorScheme()`，回退读取 GNOME `gsettings`），也可在设置里手动锁定：
+  - 浅色：米白底 + 深绿 + 鼠尾草绿
+  - 深色：炭黑底 + 焦橘 + 暖砂米灰
+- **独立双缩放**：
+  - 整体 UI 缩放（`A-` / `100%` / `A+` 或 `Ctrl + = / - / 0`）
+  - 正文字体独立缩放（`字-` / `100%` / `字+` 或框内 `Ctrl + 滚轮`）
+- **本地生词本**：支持收藏（自动标注来源词典）、关键词检索、删除及一键导出 Markdown（`data/vocab.md`）。
 
-## Requirements
+## 运行环境
 
-- Linux (tested on Ubuntu GNOME Wayland; `run.sh` sets `QT_QPA_PLATFORM=xcb` for reliable always-on-top and clipboard sync)
+- Linux（已在 Ubuntu GNOME Wayland 下测试；`run.sh` 自动设置 `QT_QPA_PLATFORM=xcb` 以保证稳定置顶与剪贴板同步）
 - Python 3.10+
 - PyQt6
 
-### Install dependencies
+## 安装依赖
 
 ```bash
 sudo apt install python3-pyqt6
 ```
 
-Or via pip:
+或使用 pip：
 
 ```bash
 pip install PyQt6
 ```
 
-### Optional: local `.mdx` dictionary support
+### 可选：启用本地 `.mdx` 词典
 
 ```bash
 pip install readmdict
-# Needed for LZO-compressed MDX files (common on Oxford/Longman/Macmillan dicts)
+# 麦克米伦、牛津、朗文等使用 LZO 压缩的词典需额外安装 python-lzo：
 sudo apt install -y liblzo2-dev
 pip install python-lzo
 ```
 
-*(On Ubuntu 24.04+, add `--break-system-packages` if installing outside a virtualenv.)*
+> Ubuntu 24.04+ 若在系统 Python 环境直接 `pip install`，请加上 `--break-system-packages` 参数，或使用虚拟环境。
 
-## Usage
+## 使用方法
 
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/jie6886/word-lens.git
 cd word-lens
 chmod +x run.sh install-cli.sh
 ./run.sh
 ```
 
-To install the global `WL` / `wl` terminal shortcut (detaches in the background via `nohup`):
+### 安装终端快捷指令 `WL` / `wl`
 
 ```bash
 ./install-cli.sh
 WL
 ```
 
-## Local Data
+会在 `~/.local/bin/` 下创建后台启动脚本，敲 `WL` 或 `wl` 即可无阻塞唤起窗口。
 
-All runtime files live inside `data/` (gitignored):
+## 本地数据说明
 
-- `data/config.json`: settings, theme, scales, MDX directory, and optional API keys
-- `data/vocab.json`: local vocabulary notebook
-- `data/vocab.md`: exported Markdown vocabulary list
-- `data/mdx_cache/`: SQLite index cache generated from your local `.mdx` files
+运行时产生的所有个人数据均存放在 `data/` 目录（已在 `.gitignore` 中排除）：
 
-> Note: This repository does not include or distribute any `.mdx` dictionary files. Bring your own legally obtained dictionaries.
+- `data/config.json`：设置、主题、缩放比例、MDX 目录与可选 API Key
+- `data/vocab.json`：本地生词本
+- `data/vocab.md`：导出的 Markdown 生词本
+- `data/mdx_cache/`：根据本地 `.mdx` 生成的 SQLite 索引缓存
+
+> 本仓库不包含任何 `.mdx` 词典文件，请自行准备合法获取的词典。
 
 ## License
 
