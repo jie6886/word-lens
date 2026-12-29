@@ -1,0 +1,4 @@
+PyQt6>=6.4
+# Optional: local offline MDX dictionary support
+# readmdict
+# python-lzo
