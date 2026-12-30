@@ -1,6 +1,6 @@
 # Word Lens
 
-基于 **PyQt6** 和纯 Python 标准库后端的跨平台轻量置顶查词侧边窗，支持 **Linux**（适配 Ubuntu GNOME Wayland）和 **Windows 10/11**。
+基于 **PyQt6** 和纯 Python 标准库后端的跨平台轻量置顶查词侧边窗，支持系统 **Linux**（适配 Ubuntu GNOME Wayland）和 **Windows 10/11**。
 
 支持**离线 `.mdx` 词典**（多语种、SQLite 持久化索引、单本切换）、**免 Key 兜底**以及 **Gemini / OpenAI 兼容 API（如 DeepSeek）**。
 
@@ -21,13 +21,13 @@
   - 正文字体独立缩放（`字-` / `100%` / `字+` 或框内 `Ctrl + 滚轮`）
 - **本地生词本**：支持收藏（自动标注来源词典）、关键词检索、删除及一键导出 Markdown（`data/vocab.md`）。
 
-## 运行环境
+## Linux运行环境
 
 - Linux（已在 Ubuntu GNOME Wayland 下测试；`run.sh` 自动设置 `QT_QPA_PLATFORM=xcb` 以保证稳定置顶与剪贴板同步）或 Windows 10/11
 - Python 3.10+
 - PyQt6
 
-## Windows 快速开始
+## Windows 环境快速开始
 
 1. 安装 [Python 3.10+](https://www.python.org/downloads/)（安装时勾选 **Add python.exe to PATH**）。
 2. 在项目目录打开终端安装依赖：
