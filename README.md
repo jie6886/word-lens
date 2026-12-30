@@ -1,6 +1,6 @@
 # Word Lens
 
-基于 **PyQt6** 和纯 Python 标准库后端的 Linux 轻量置顶查词侧边窗（适配 Ubuntu GNOME Wayland）。
+基于 **PyQt6** 和纯 Python 标准库后端的跨平台轻量置顶查词侧边窗，支持 **Linux**（适配 Ubuntu GNOME Wayland）和 **Windows 10/11**。
 
 支持**离线 `.mdx` 词典**（多语种、SQLite 持久化索引、单本切换）、**免 Key 兜底**以及 **Gemini / OpenAI 兼容 API（如 DeepSeek）**。
 
@@ -13,7 +13,7 @@
   - **Gemini API**：支持 Google AI Studio Key、自定义模型与可选本地代理。
   - **OpenAI 兼容接口**：支持 DeepSeek、硅基流动或其他兼容端点，可单独控制是否走代理。
   - **自动兜底**：MDX 未收录或 AI 接口失败时，可自动回退到免 Key 模式。
-- **自适应暗亮色主题**：跟随系统深色/浅色切换（优先读取 Qt `styleHints().colorScheme()`，回退读取 GNOME `gsettings`），也可在设置里手动锁定：
+- **自适应暗亮色主题**：跟随系统深色/浅色切换（优先读取 Qt `styleHints().colorScheme()`，Linux 回退读取 GNOME `gsettings`，Windows 回退读取注册表 `AppsUseLightTheme`），也可在设置里手动锁定：
   - 浅色：米白底 + 深绿 + 鼠尾草绿
   - 深色：炭黑底 + 焦橘 + 暖砂米灰
 - **独立双缩放**：
@@ -23,11 +23,26 @@
 
 ## 运行环境
 
-- Linux（已在 Ubuntu GNOME Wayland 下测试；`run.sh` 自动设置 `QT_QPA_PLATFORM=xcb` 以保证稳定置顶与剪贴板同步）
+- Linux（已在 Ubuntu GNOME Wayland 下测试；`run.sh` 自动设置 `QT_QPA_PLATFORM=xcb` 以保证稳定置顶与剪贴板同步）或 Windows 10/11
 - Python 3.10+
 - PyQt6
 
-## 安装依赖
+## Windows 快速开始
+
+1. 安装 [Python 3.10+](https://www.python.org/downloads/)（安装时勾选 **Add python.exe to PATH**）。
+2. 在项目目录打开终端安装依赖：
+   ```bat
+   pip install -r requirements.txt
+   pip install readmdict python-lzo
+   ```
+   （后两个仅在使用本地 `.mdx` 词典时需要。）
+3. 双击 `run.bat` 启动（使用 `pythonw`，不会弹出黑色控制台窗口）。
+4. 可选：双击 `install-cli.bat`，之后在任意新开的 CMD / PowerShell 里敲 `WL` 即可启动。
+5. 可选：双击 `build-windows.bat`，用 PyInstaller 打包成免 Python 环境的 `dist\WordLens\WordLens.exe`（配置和生词本保存在 exe 旁的 `data\` 目录）。
+
+> 如果 `python-lzo` 在你的 Python 版本上没有现成 wheel 导致安装失败，可以换一个主流 Python 版本（如 3.11 / 3.12）重试；不使用 LZO 压缩的词典不受影响。
+
+## Linux 安装依赖
 
 ```bash
 sudo apt install python3-pyqt6
@@ -50,7 +65,7 @@ pip install python-lzo
 
 > Ubuntu 24.04+ 若在系统 Python 环境直接 `pip install`，请加上 `--break-system-packages` 参数，或使用虚拟环境。
 
-## 使用方法
+## Linux 使用方法
 
 ```bash
 git clone https://github.com/jie6886/word-lens.git

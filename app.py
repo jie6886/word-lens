@@ -46,6 +46,15 @@ UI_SCALE_MAX = 2.0
 UI_SCALE_STEP = 0.1
 
 
+IS_WINDOWS = sys.platform.startswith("win")
+
+if IS_WINDOWS:
+    FONT_FAMILIES = ["Microsoft YaHei UI", "Microsoft YaHei", "Segoe UI", "SimHei"]
+else:
+    FONT_FAMILIES = ["Noto Sans CJK SC", "Microsoft YaHei UI", "Sans Serif"]
+CSS_FONT_FAMILY = ", ".join(f'"{name}"' for name in FONT_FAMILIES)
+
+
 def clamp_scale(scale: float) -> float:
     return round(max(UI_SCALE_MIN, min(UI_SCALE_MAX, scale)), 2)
 
@@ -101,6 +110,18 @@ def detect_system_dark() -> bool:
                 return True
             if scheme == Qt.ColorScheme.Light:
                 return False
+    if IS_WINDOWS:
+        try:
+            import winreg
+
+            with winreg.OpenKey(
+                winreg.HKEY_CURRENT_USER,
+                r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize",
+            ) as key:
+                value, _ = winreg.QueryValueEx(key, "AppsUseLightTheme")
+                return int(value) == 0
+        except OSError:
+            return False
     try:
         out = subprocess.check_output(
             ["gsettings", "get", "org.gnome.desktop.interface", "color-scheme"],
@@ -139,7 +160,7 @@ def build_style(scale: float, is_dark: bool = False, content_scale: float = 1.0)
 QWidget {{
     background-color: {p['bg']};
     color: {p['text']};
-    font-family: "Noto Sans CJK SC", "Microsoft YaHei UI", "Sans Serif";
+    font-family: {CSS_FONT_FAMILY};
     font-size: {px(13)}px;
 }}
 QLabel#BrandLabel {{
@@ -342,7 +363,10 @@ def apply_global_scale(
     app = QApplication.instance()
     if app is not None:
         app.setStyleSheet(build_style(s, is_dark=is_dark, content_scale=content_scale))
-        app.setFont(QFont("Noto Sans CJK SC", max(7, round(10 * eff))))
+        font = QFont()
+        font.setFamilies(FONT_FAMILIES)
+        font.setPointSize(max(7, round(10 * eff)))
+        app.setFont(font)
     return s, is_dark
 
 
@@ -1143,9 +1167,19 @@ def main() -> None:
             "".join(traceback.format_exception(exc_type, exc_val, exc_tb)),
             encoding="utf-8",
         )
-        sys.__excepthook__(exc_type, exc_val, exc_tb)
+        try:
+            sys.__excepthook__(exc_type, exc_val, exc_tb)
+        except Exception:
+            pass  # pythonw on Windows has no stderr
 
     sys.excepthook = _excepthook
+    if IS_WINDOWS:
+        try:
+            import ctypes
+
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("WordLens.App")
+        except Exception:
+            pass
     app = QApplication(sys.argv)
     cfg = load_config()
     apply_global_scale(cfg.ui_scale, cfg.theme_mode, cfg.content_scale)

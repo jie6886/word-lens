@@ -6,6 +6,7 @@ import hashlib
 import html as html_lib
 import re
 import sqlite3
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -98,6 +99,8 @@ def build_index(mdx_path: Path, force: bool = False) -> Path:
         raise RuntimeError(
             "未安装 python-lzo，请先在终端执行：\n"
             "sudo apt install -y liblzo2-dev && pip install --break-system-packages python-lzo"
+            if not sys.platform.startswith("win")
+            else "pip install python-lzo"
         ) from exc
 
     try:
@@ -106,6 +109,8 @@ def build_index(mdx_path: Path, force: bool = False) -> Path:
         raise RuntimeError(
             "未安装或无法加载 readmdict，请先执行：\n"
             "pip install --break-system-packages readmdict"
+            if not sys.platform.startswith("win")
+            else "pip install readmdict"
         ) from exc
 
     stat = mdx_path.stat()
